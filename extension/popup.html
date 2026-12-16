@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS2RATE</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup-entry.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-mark" src="cs2rate.svg" alt="" width="36" height="36">
+        <span>CS2RATE</span>
+      </div>
+      <div class="tabs" role="tablist" data-i18n-aria="sections" aria-orientation="vertical">
+        <button id="tab-trade" role="tab" aria-selected="true" aria-controls="panel-trade" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h13l-3-3m3 3-3 3M17 14H4l3-3m-3 3 3 3"/></svg>
+          <span data-i18n="trade">Обмен</span>
+        </button>
+        <button id="tab-manual" role="tab" aria-selected="false" aria-controls="panel-manual" type="button" tabindex="-1">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="12" height="14" rx="2"/><path d="M7 7h6m-6 4h1m4 0h1m-6 3h1m4 0h1"/></svg>
+          <span data-i18n="manual">Ручной расчёт</span>
+        </button>
+        <button id="tab-inventory" role="tab" aria-selected="false" aria-controls="panel-inventory" type="button" tabindex="-1">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 6 7-3 7 3v8l-7 3-7-3zM3 6l7 3 7-3m-7 3v8"/></svg>
+          <span data-i18n="inventory">Инвентарь</span>
+        </button>
+        <button id="tab-stats" role="tab" aria-selected="false" aria-controls="panel-stats" type="button" tabindex="-1">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v14h14M5 13l4-4 3 2 5-6"/></svg>
+          <span data-i18n="statistics">Статистика цен</span>
+        </button>
+        <button id="tab-markets" role="tab" aria-selected="false" aria-controls="panel-markets" type="button" tabindex="-1">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 3 2 4.5 5 .4-3.8 3.2 1.2 5-4.4-2.6-4.4 2.6 1.2-5L3 7.9l5-.4z"/></svg>
+          <span data-i18n="marketRating">Рейтинг маркетов</span>
+        </button>
+        <button id="tab-freebies" role="tab" aria-selected="false" aria-controls="panel-freebies" type="button" tabindex="-1">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9h14v8H3zM2 6h16v3H2zM10 6v11M10 6C5 6 5 2 7 2c2 0 3 4 3 4s1-4 3-4c2 0 2 4-3 4z"/></svg>
+          <span data-i18n="siteFreebies">Халява</span>
+        </button>
+        <button id="tab-settings" role="tab" aria-selected="false" aria-controls="panel-settings" type="button" tabindex="-1">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="2"/><circle cx="13" cy="10" r="2"/><circle cx="8" cy="15" r="2"/></svg>
+          <span data-i18n="settings">Настройки</span>
+        </button>
+      </div>
+      <a class="market-link" href="https://cs2rate.pro/" target="_blank" rel="noopener noreferrer">
+        cs2rate.pro
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg>
+      </a>
+    </aside>
+
+    <main>
+      <section id="panel-trade" role="tabpanel" aria-labelledby="tab-trade">
+        <header class="heading">
+          <h1 data-i18n="assessment">Оценка обмена</h1>
+          <button id="refresh-price" class="secondary" type="button" data-i18n="refresh" disabled>Обновить цены</button>
+        </header>
+
+        <section class="summary" data-i18n-aria="net">
+          <dl>
+            <div><dt data-i18n="give">Отдаёте</dt><dd id="outgoing">—</dd></div>
+            <div><dt data-i18n="get">Получаете</dt><dd id="incoming">—</dd></div>
+            <div><dt data-i18n="afterFee">После комиссии</dt><dd id="net">—</dd></div>
+          </dl>
+          <div class="profit">
+            <span data-i18n="difference">Разница</span>
+            <div class="profit-value">
+              <strong id="profit">—</strong>
+              <span id="margin" class="margin" data-i18n-title="marginTitle">— %</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="top-up" aria-labelledby="top-up-title">
+          <div class="top-up-heading">
+            <h2 id="top-up-title" data-i18n="topup">Докид до +5%</h2>
+            <p id="top-up-status" class="muted"></p>
+          </div>
+          <ul id="top-up-options"></ul>
+          <p id="top-up-item" class="example" hidden></p>
+        </section>
+
+        <div class="actions">
+          <button id="read" class="primary" type="button" data-i18n="read">Считать обмен</button>
+          <a id="open-trades" class="primary" href="https://steamcommunity.com/my/tradeoffers/" target="_blank" rel="noopener noreferrer" data-i18n="openTrades" hidden>Открыть обмены Steam</a>
+        </div>
+        <p id="status" class="muted" role="status" aria-live="polite"></p>
+        <p id="updated" class="muted"></p>
+        <p id="trade-rate" class="muted rate-note" hidden></p>
+
+        <div class="lists">
+          <section id="give-section" hidden>
+            <h2><span data-i18n="give">Отдаёте</span> <span id="give-count"></span></h2>
+            <ul id="give"></ul>
+          </section>
+          <section id="get-section" hidden>
+            <h2><span data-i18n="get">Получаете</span> <span id="get-count"></span></h2>
+            <ul id="get"></ul>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-manual" role="tabpanel" aria-labelledby="tab-manual" hidden>
+        <header class="heading"><h1 data-i18n="manual">Ручной расчёт</h1></header>
+        <form id="manual-form">
+          <p class="muted" data-i18n="manualHelp"></p>
+          <label><span data-i18n="give">Отдаёте</span><textarea id="manual-give" rows="3" placeholder="AK-47 | Redline (Field-Tested)"></textarea></label>
+          <label><span data-i18n="get">Получаете</span><textarea id="manual-get" rows="3" placeholder="AWP | Asiimov (Field-Tested)"></textarea></label>
+          <p id="manual-status" class="negative" role="status" hidden></p>
+          <button class="primary" type="submit" data-i18n="calculate">Рассчитать обмен</button>
+        </form>
+      </section>
+
+      <section id="panel-inventory" role="tabpanel" aria-labelledby="tab-inventory" hidden>
+        <header class="heading"><h1 data-i18n="inventoryTitle">Инвентарь Steam</h1></header>
+        <p class="muted" data-i18n="inventoryHelp"></p>
+        <dl class="guide">
+          <div><dt data-i18n="value"></dt><dd data-i18n="valueHelp"></dd></div>
+          <div><dt data-i18n="sorting"></dt><dd data-i18n="sortingHelp"></dd></div>
+          <div><dt data-i18n="search"></dt><dd data-i18n="searchHelp"></dd></div>
+        </dl>
+        <a class="primary" href="https://steamcommunity.com/my/inventory/#730" target="_blank" rel="noopener noreferrer" data-i18n="openInventory"></a>
+      </section>
+
+      <section id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
+        <header class="heading"><h1 data-i18n="statistics">Статистика цен</h1></header>
+        <form id="stats-form">
+          <label for="stats-item" data-i18n="statsItem">Название предмета в Steam</label>
+          <div class="stats-input">
+            <input id="stats-item" name="item" type="text" list="stats-names" maxlength="220" required placeholder="AK-47 | Redline (Field-Tested)">
+            <datalist id="stats-names"></datalist>
+            <button type="submit" class="primary" data-i18n="statsLoad">Показать цены</button>
+          </div>
+        </form>
+        <p id="stats-status" class="muted" role="status"></p>
+        <div id="stats-result" hidden>
+          <div class="stats-chart-toolbar">
+            <select id="stats-period" data-i18n-aria="statistics">
+              <option value="7">7</option>
+              <option value="30" selected>30</option>
+              <option value="90">90</option>
+              <option value="365">365</option>
+            </select>
+          </div>
+          <canvas id="stats-chart" width="630" height="230" role="img"></canvas>
+          <p id="stats-hint" class="muted" hidden></p>
+          <div id="stats-sources"></div>
+          <p id="stats-note" class="muted"></p>
+          <p id="stats-rate" class="muted rate-note" hidden></p>
+        </div>
+      </section>
+
+      <section id="panel-markets" role="tabpanel" aria-labelledby="tab-markets" hidden>
+        <header class="heading"><h1 data-i18n="marketRating">Рейтинг маркетов</h1></header>
+        <div class="site-toolbar">
+          <label><span data-i18n="siteGame">Игра</span> <select></select></label>
+          <a class="secondary" href="https://cs2rate.pro/rankings" target="_blank" rel="noopener noreferrer">cs2rate.pro</a>
+        </div>
+        <p class="site-status muted" role="status"></p>
+        <button class="site-retry secondary" data-i18n="siteRetry" type="button" hidden>Повторить</button>
+        <ul class="site-list"></ul>
+      </section>
+
+      <section id="panel-freebies" role="tabpanel" aria-labelledby="tab-freebies" hidden>
+        <header class="heading"><h1 data-i18n="siteFreebies">Халява</h1></header>
+        <div class="site-toolbar">
+          <label><span data-i18n="siteGame">Игра</span> <select></select></label>
+          <a class="secondary" href="https://cs2rate.pro/freebies" target="_blank" rel="noopener noreferrer">cs2rate.pro</a>
+        </div>
+        <p class="site-status muted" role="status"></p>
+        <button class="site-retry secondary" data-i18n="siteRetry" type="button" hidden>Повторить</button>
+        <ul class="site-list"></ul>
+      </section>
+
+      <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <header class="heading"><h1 data-i18n="settings">Настройки</h1></header>
+        <div class="setting-row">
+          <label for="language" data-i18n="language">Язык</label>
+          <select id="language"></select>
+        </div>
+        <div class="setting-row">
+          <div>
+            <label for="currency" data-i18n="currency">Валюта</label>
+            <p id="currency-help" class="muted" data-i18n="currencyHelp"></p>
+          </div>
+          <select id="currency" aria-describedby="currency-help"></select>
+        </div>
+        <p id="settings-rate" class="muted rate-note" hidden></p>
+        <div class="setting-row">
+          <div>
+            <label for="fee" data-i18n="saleFee">Комиссия продажи</label>
+            <p id="fee-help" class="muted" data-i18n="feeHelp"></p>
+          </div>
+          <div class="fee-field">
+            <input id="fee" type="number" min="0" max="100" step="0.1" value="2" aria-describedby="fee-help fee-status">
+            <span aria-hidden="true">%</span>
+          </div>
+        </div>
+        <p id="fee-status" role="status" class="muted"></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

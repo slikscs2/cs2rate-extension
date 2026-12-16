@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "CS2RATE",
+  "version": "1.7.1",
+  "description": "Оценка обменов и инвентаря CS2 по CSFloat, фазы Doppler, сравнение цен и докид до +5%.",
+  "icons": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://csfloat.com/*", "https://csboard.com/*", "https://csboard.trade/*", "https://cs2rate.pro/*", "https://steamcommunity.com/tradeoffer/*", "https://steamcommunity.com/market/*", "https://open.er-api.com/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": ["https://steamcommunity.com/market/listings/730/*"],
+      "js": ["market-early.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://steamcommunity.com/tradeoffer/*", "https://steamcommunity.com/id/*/inventory*", "https://steamcommunity.com/profiles/*/inventory*", "https://steamcommunity.com/my/inventory*", "https://steamcommunity.com/id/*/tradeoffers*", "https://steamcommunity.com/profiles/*/tradeoffers*", "https://steamcommunity.com/my/tradeoffers*", "https://steamcommunity.com/market/listings/730/*"],
+      "js": ["steam-panel.js"],
+      "css": ["steam-inline.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "CS2RATE",
+    "default_icon": { "16": "icon-16.png", "32": "icon-32.png" },
+    "default_popup": "popup.html"
+  }
+}
